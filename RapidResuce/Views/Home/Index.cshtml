@@ -234,121 +234,42 @@
                 Our Gallery
             </h4>
         </div>
+        <style>
+            .gallery .item-img img {
+                width: 100%;
+                height: 260px;
+                object-fit: cover;
+                display: block;
+            }
+        </style>
         <div class="row">
             <div class="gallery text-center width-100">
-                <div class="col-lg-4 col-md-6 margin-30px-bottom xs-margin-20px-bottom items">
-                    <div class="portfolio-block position-relative overflow-hidden">
-                        <div class="item-img">
-                            <img src="~/user/img/portfolio/01.jpg" alt="..." />
-                        </div>
-                        <div class="item-content">
-                            <div class="item-icon margin-10px-bottom">
-                                <a class="popimg" href="~/user/img/portfolio/01.jpg">
-                                    <i class="ti-eye text-white font-size18"></i>
-                                </a>
+                @if (ViewBag.GalleryAmbulances != null)
+                {
+                    foreach (var item in (IEnumerable<Ambulance>)ViewBag.GalleryAmbulances)
+                    {
+                        var imagePath = string.IsNullOrWhiteSpace(item.Image)
+                            ? "user/img/gallery/amb-01.jpg"
+                            : item.Image.Replace("\\", "/");
+                        <div class="col-lg-4 col-md-6 margin-30px-bottom xs-margin-20px-bottom items">
+                            <div class="portfolio-block position-relative overflow-hidden">
+                                <div class="item-img">
+                                    <img src="~/@imagePath" alt="@item.VehicleNumber" />
+                                </div>
+                                <div class="item-content">
+                                    <div class="item-icon margin-10px-bottom">
+                                        <a asp-action="AmbulanceDetail" asp-controller="Home" asp-route-id="@item.Id">
+                                            <i class="ti-eye text-white font-size18"></i>
+                                        </a>
+                                    </div>
+                                    <h5 class="no-margin-bottom xs-margin-5px-bottom font-weight-500 font-size24 md-font-size22 xs-font-size20">
+                                        <a asp-action="AmbulanceDetail" asp-controller="Home" asp-route-id="@item.Id" class="text-white">@item.VehicleNumber</a>
+                                    </h5>
+                                </div>
                             </div>
-                            <h5 class="no-margin-bottom xs-margin-5px-bottom font-weight-500 font-size24 md-font-size22 xs-font-size20">
-                                <a href="~/user/project-details.html" class="text-white">Pre Construction</a>
-                            </h5>
-
                         </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-4 col-md-6 margin-30px-bottom xs-margin-20px-bottom items">
-                    <div class="portfolio-block position-relative overflow-hidden">
-                        <div class="item-img">
-                            <img src="~/user/img/portfolio/02.jpg" alt="..." />
-                        </div>
-                        <div class="item-content">
-                            <div class="item-icon margin-10px-bottom">
-                                <a class="popimg" href="~/user/img/portfolio/02.jpg">
-                                    <i class="ti-eye text-white font-size18"></i>
-                                </a>
-                            </div>
-                            <h5 class="no-margin-bottom xs-margin-5px-bottom font-weight-500 font-size24 md-font-size22 xs-font-size20">
-                                <a href="~/user/project-details.html" class="text-white">Modern Structure</a>
-                            </h5>
-
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-4 col-md-6 margin-30px-bottom xs-margin-20px-bottom items">
-                    <div class="portfolio-block position-relative overflow-hidden">
-                        <div class="item-img">
-                            <img src="~/user/img/portfolio/04.jpg" alt="..." />
-                        </div>
-                        <div class="item-content">
-                            <div class="item-icon margin-10px-bottom">
-                                <a class="popimg" href="~/user/img/portfolio/04.jpg">
-                                    <i class="ti-eye text-white font-size18"></i>
-                                </a>
-                            </div>
-                            <h5 class="no-margin-bottom xs-margin-5px-bottom font-weight-500 font-size24 md-font-size22 xs-font-size20">
-                                <a href="~/user/project-details.html" class="text-white">Residential Plan</a>
-                            </h5>
-
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-4 col-md-6 margin-30px-bottom xs-margin-20px-bottom items">
-                    <div class="portfolio-block position-relative overflow-hidden">
-                        <div class="item-img">
-                            <img src="~/user/img/portfolio/05.jpg" alt="..." />
-                        </div>
-                        <div class="item-content">
-                            <div class="item-icon margin-10px-bottom">
-                                <a class="popimg" href="~/user/img/portfolio/05.jpg">
-                                    <i class="ti-eye text-white font-size18"></i>
-                                </a>
-                            </div>
-                            <h5 class="no-margin-bottom xs-margin-5px-bottom font-weight-500 font-size24 md-font-size22 xs-font-size20">
-                                <a href="~/user/project-details.html" class="text-white">Bridge Plan</a>
-                            </h5>
-
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-4 col-md-6 margin-30px-bottom xs-margin-20px-bottom items">
-                    <div class="portfolio-block position-relative overflow-hidden">
-                        <div class="item-img">
-                            <img src="~/user/img/portfolio/06.jpg" alt="..." />
-                        </div>
-                        <div class="item-content">
-                            <div class="item-icon margin-10px-bottom">
-                                <a class="popimg" href="~/user/img/portfolio/06.jpg">
-                                    <i class="ti-eye text-white font-size18"></i>
-                                </a>
-                            </div>
-                            <h5 class="no-margin-bottom xs-margin-5px-bottom font-weight-500 font-size24 md-font-size22 xs-font-size20">
-                                <a href="~/user/project-details.html" class="text-white">Rail-Train Plan</a>
-                            </h5>
-
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-4 col-md-6 margin-30px-bottom xs-margin-20px-bottom items">
-                    <div class="portfolio-block position-relative overflow-hidden">
-                        <div class="item-img">
-                            <img src="~/user/img/portfolio/07.jpg" alt="..." />
-                        </div>
-                        <div class="item-content">
-                            <div class="item-icon margin-10px-bottom">
-                                <a class="popimg" href="~/user/img/portfolio/07.jpg">
-                                    <i class="ti-eye text-white font-size18"></i>
-                                </a>
-                            </div>
-                            <h5 class="no-margin-bottom xs-margin-5px-bottom font-weight-500 font-size24 md-font-size22 xs-font-size20">
-                                <a href="~/user/project-details.html" class="text-white">Hospital Plan</a>
-                            </h5>
-
-                        </div>
-                    </div>
-                </div>
+                    }
+                }
             </div>
         </div>
     </div>

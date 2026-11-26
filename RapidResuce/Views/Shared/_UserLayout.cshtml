@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -198,6 +199,7 @@
                                         {
                                             <li><a asp-action="Index" asp-controller="Feeback">Feedback</a></li>
                                             <li><a asp-action="RequestTracking" asp-controller="EmergencyRequests">Tracker</a></li>
+                                            <li><a asp-action="History" asp-controller="EmergencyRequests">History</a></li>
                                         }
                                     </ul>
 
@@ -332,6 +334,11 @@
     <script src="~/admin/js/plugin/bootstrap-notify/bootstrap-notify.min.js"></script>
     <script src="~/user/js/main.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script>
+        window.rrUserId = @Session.UserId;
+        window.googleClientId = '@Configuration["GoogleAuth:ClientId"]';
+    </script>
 
 
 

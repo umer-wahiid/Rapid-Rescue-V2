@@ -1,0 +1,173 @@
+@model IEnumerable<EmergencyRequest>
+@using RapidResuce.Enums
+@{
+    ViewData["Title"] = "Request History";
+    Layout = "~/Views/Shared/_UserLayout.cshtml";
+}
+
+<style>
+    .history-wrap {
+        padding: 70px 0 90px;
+        background: #f5f6fa;
+        min-height: 420px;
+    }
+
+    .history-card {
+        background: #fff;
+        border-radius: 15px;
+        box-shadow: 0 8px 30px rgba(42, 47, 91, 0.08);
+        padding: 30px;
+    }
+
+    .history-card h3 {
+        color: #2a2f5b;
+        font-weight: 600;
+        margin-bottom: 6px;
+    }
+
+    .history-card .history-sub {
+        color: #6f6f6f;
+        margin-bottom: 25px;
+    }
+
+    .history-table {
+        width: 100%;
+        margin-bottom: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .history-table thead th {
+        background: #2a2f5b;
+        color: #fff;
+        font-weight: 500;
+        border: 0;
+        padding: 14px 16px;
+        white-space: nowrap;
+    }
+
+    .history-table thead th:first-child {
+        border-radius: 8px 0 0 0;
+    }
+
+    .history-table thead th:last-child {
+        border-radius: 0 8px 0 0;
+    }
+
+    .history-table tbody td {
+        padding: 16px;
+        vertical-align: middle;
+        border-top: 1px solid #eef0f5;
+        color: #333;
+    }
+
+    .history-table tbody tr:hover {
+        background: #f7f8fc;
+    }
+
+    .history-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+    }
+
+    .history-badge.completed { background: #e6f6ec; color: #1e7d3c; }
+    .history-badge.pending { background: #fff4e5; color: #b76e00; }
+    .history-badge.canceled { background: #f3f3f3; color: #6c6c6c; }
+    .history-badge.dispatched,
+    .history-badge.enroute,
+    .history-badge.arrived { background: #e8eefc; color: #2a2f5b; }
+
+    .history-view {
+        background: #2a2f5b;
+        color: #fff !important;
+        border-radius: 20px;
+        padding: 6px 16px;
+        font-size: 13px;
+        display: inline-block;
+    }
+
+    .history-view:hover {
+        background: #1f2448;
+        color: #fff !important;
+        text-decoration: none;
+    }
+
+    .history-empty {
+        text-align: center;
+        padding: 50px 20px;
+        color: #6f6f6f;
+    }
+</style>
+
+<section class="page-title-section bg-img cover-background" data-overlay-dark="75" data-background="/user/img/banner/page-title.jpg">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                &nbsp;
+                <h1>Request History</h1>
+            </div>
+            <div class="col-md-12">
+                <ul>
+                    <li><a asp-action="Index" asp-controller="Home">Home</a></li>
+                    <li><a href="javascript:void(0)">Request History</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="history-wrap">
+    <div class="container">
+        <div class="history-card">
+            <h3>Your emergency requests</h3>
+            <p class="history-sub">Track completed and previous ambulance requests in one place.</p>
+
+            @if (Model == null || !Model.Any())
+            {
+                <div class="history-empty">
+                    <p class="mb-3">You have not placed any emergency requests yet.</p>
+                    <a asp-action="Index" asp-controller="EmergencyRequests" class="history-view">Create a request</a>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table history-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Hospital</th>
+                                <th>Pickup Address</th>
+                                <th>Status</th>
+                                <th>Ambulance</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                var statusClass = item.Status.ToString().ToLower();
+                                <tr>
+                                    <td>@item.CreatedDate.ToString("dd MMM yyyy, hh:mm tt")</td>
+                                    <td>@item.HospitalName</td>
+                                    <td>@item.PickupAddress</td>
+                                    <td>
+                                        <span class="history-badge @statusClass">@item.Status</span>
+                                    </td>
+                                    <td>@(item.Ambulance != null ? item.Ambulance.VehicleNumber : "-")</td>
+                                    <td class="text-center">
+                                        <a asp-action="RequestTracking" asp-controller="EmergencyRequests" asp-route-id="@item.Id" class="history-view">View details</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</section>

@@ -70,6 +70,14 @@
                             <button class="btn btn-primary d-grid w-100" type="submit">Sign in</button>
                         </div>
                     </form>
+                    <div class="d-flex align-items-center my-3">
+                        <hr class="flex-grow-1" />
+                        <span class="px-2 text-muted small">OR</span>
+                        <hr class="flex-grow-1" />
+                    </div>
+                    <div class="d-flex justify-content-center mb-3">
+                        <div id="googleSignInBtn"></div>
+                    </div>
                     <div class="mb-3">
                         <label class="form-check-label">Don't have an account?  <a asp-action="Register" asp-controller="UserAuth" class="toggleLink"> Sign Up</a></label>
                     </div>
@@ -77,6 +85,45 @@
             </div>
         </div>
     </div>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script>
+        window.googleClientId = '@ViewBag.GoogleClientId';
+        function handleGoogleCredential(response) {
+            fetch('/Login/GoogleSignIn', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'idToken=' + encodeURIComponent(response.credential)
+            }).then(function (res) { return res.json(); }).then(function (data) {
+                if (data.success) {
+                    window.location.href = data.redirect;
+                } else {
+                    var err = document.querySelector('.text-danger');
+                    if (err) err.textContent = data.message || 'Google sign-in failed';
+                }
+            }).catch(function () {
+                var err = document.querySelector('.text-danger');
+                if (err) err.textContent = 'Google sign-in failed';
+            });
+        }
+        function initGoogleSignIn() {
+            if (!window.googleClientId) return;
+            if (!(window.google && google.accounts && google.accounts.id)) {
+                setTimeout(initGoogleSignIn, 100);
+                return;
+            }
+            google.accounts.id.initialize({
+                client_id: window.googleClientId,
+                callback: handleGoogleCredential
+            });
+            google.accounts.id.renderButton(document.getElementById('googleSignInBtn'), {
+                theme: 'outline',
+                size: 'large',
+                text: 'continue_with',
+                width: 320
+            });
+        }
+        initGoogleSignIn();
+    </script>
 </body>
 
 

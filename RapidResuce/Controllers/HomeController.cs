@@ -21,6 +21,7 @@ namespace RapidResuce.Controllers
         public IActionResult Index()
         {
             var feedbacks = _context.Feedbacks.Include(f => f.EmergencyRequest).Include(f => f.EmergencyRequest.User).ToList();
+            ViewBag.GalleryAmbulances = _context.Ambulances.AsNoTracking().ToList();
             return View(feedbacks);
         }
         public IActionResult Team()

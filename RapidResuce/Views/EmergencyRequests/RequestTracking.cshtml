@@ -39,7 +39,7 @@
                 <li><a data-toggle="pill" class="px-2 py-1" href="#menu1">Ambulance</a></li>
             }
             <li><a data-toggle="pill" class="px-2 py-1" href="#menu2">Basic First-Aid</a></li>
-            @if (Model.AmbulanceId != null && Model.AmbulanceId != 0)
+            @if (Model.AmbulanceId != null && Model.AmbulanceId != 0 && Model.Status != RapidResuce.Enums.RequestStatus.Completed && Model.Status != RapidResuce.Enums.RequestStatus.Canceled)
             {
                 <li><a data-toggle="pill" class="px-2 py-1" href="#menu3">Tracker</a></li>
             }

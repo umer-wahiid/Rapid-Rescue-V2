@@ -32,7 +32,7 @@
             <div class="row margin-40px-bottom md-margin-25px-bottom">
                 <div class="col-lg-8 sm-margin-25px-bottom">
                     <div class="">
-                        <img src="~/@Html.DisplayFor(model => model.Image)" alt="" />
+                        <img src="~/@(string.IsNullOrWhiteSpace(Model.Image) ? "user/img/gallery/amb-01.jpg" : Model.Image.Replace("\\", "/"))" alt="@Model.VehicleNumber" />
                     </div>
                 </div>
                 <div class="col-lg-4">

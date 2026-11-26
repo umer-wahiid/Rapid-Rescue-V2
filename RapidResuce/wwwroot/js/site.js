@@ -1,5 +1,86 @@
 ﻿"use strict";
 
+var googleAuth = {
+    pendingCallback: null,
+    initialized: false,
+    init: function (callback, silent) {
+        var self = this;
+        if (!window.googleClientId) {
+            if (!silent && typeof Notify === 'function') {
+                Notify('danger', 'Google sign-in is not configured');
+            }
+            return;
+        }
+        if (!(window.google && google.accounts && google.accounts.id)) {
+            setTimeout(function () { self.init(callback, silent); }, 100);
+            return;
+        }
+        if (!this.initialized) {
+            google.accounts.id.initialize({
+                client_id: window.googleClientId,
+                callback: function (response) {
+                    self.complete(response.credential);
+                }
+            });
+            this.initialized = true;
+        }
+        if (callback) callback();
+    },
+    complete: function (idToken) {
+        var self = this;
+        $.ajax({
+            url: '/Login/GoogleSignIn',
+            type: 'POST',
+            data: { idToken: idToken },
+            success: function (data) {
+                if (data.success) {
+                    window.rrUserId = data.userId;
+                    if (self.pendingCallback) {
+                        var cb = self.pendingCallback;
+                        self.pendingCallback = null;
+                        cb();
+                    }
+                } else if (typeof Notify === 'function') {
+                    Notify('danger', data.message || 'Google sign-in failed');
+                }
+            },
+            error: function () {
+                if (typeof Notify === 'function') {
+                    Notify('danger', 'Google sign-in failed');
+                }
+            }
+        });
+    },
+    renderButton: function (elementId, onSignedIn) {
+        var self = this;
+        this.pendingCallback = onSignedIn;
+        this.init(function () {
+            var el = document.getElementById(elementId);
+            if (el) {
+                google.accounts.id.renderButton(el, {
+                    theme: 'outline',
+                    size: 'large',
+                    text: 'continue_with',
+                    width: 320
+                });
+            }
+        }, true);
+    },
+    continueThen: function (onSignedIn) {
+        var self = this;
+        this.pendingCallback = onSignedIn;
+        this.init(function () {
+            google.accounts.id.prompt(function (notification) {
+                if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+                    if (typeof Notify === 'function') {
+                        Notify('danger', 'Please continue with Google to submit and track your request');
+                    }
+                }
+            });
+        });
+    }
+};
+
 $('#image').on('change', function () {
     var file = this.files[0];
     if (file) {
@@ -1113,37 +1194,46 @@ var emergencyRequest = {
     save: function () {
         debugger;
         var form = $('#frmEmergencyRequest');
+        if (!form.length || !form.valid()) {
+            return;
+        }
+        if (!this.emergencyRequestId && !window.rrUserId) {
+            googleAuth.continueThen(function () {
+                emergencyRequest.postSave();
+            });
+            return;
+        }
+        this.postSave();
+    },
+    postSave: function () {
+        var form = $('#frmEmergencyRequest');
         var formData = new FormData(form[0]);
         var url = this.emergencyRequestId ? `/EmergencyRequests/Edit/${this.emergencyRequestId}` : '/EmergencyRequests/Add';
-        if (form.valid()) {
-            $.ajax({
-                url: url,
-                type: 'POST',
-                processData: false,  // Important!
-                contentType: false,  // Important!
-                data: formData,
-                success: function (response) {
-                    if (response.success) {
-
-                        Notify('success', response.message);
-                        $('#frmEmergencyRequest')[0].reset();
-                        if (emergencyRequest.emergencyRequestId) {
-                            $('#emergencyRequestModal').modal('hide');
-                            emergencyRequest.initializeGrid();
-                        } else {
-                            window.location.href = '/EmergencyRequests/RequestTracking';
-                        }
-                    } else {
-                        Notify('danger', response.message);
+        $.ajax({
+            url: url,
+            type: 'POST',
+            processData: false,
+            contentType: false,
+            data: formData,
+            success: function (response) {
+                if (response.success) {
+                    Notify('success', response.message);
+                    $('#frmEmergencyRequest')[0].reset();
+                    if (emergencyRequest.emergencyRequestId) {
+                        $('#emergencyRequestModal').modal('hide');
+                        emergencyRequest.initializeGrid();
+                    } else if (response.track) {
+                        window.location.href = '/EmergencyRequests/RequestTracking';
                     }
-                },
-                error: function (xhr, status, error) {
-                    debugger;
-                    // Handle error response
-                    Notify('danger', error);
+                } else {
+                    Notify('danger', response.message);
                 }
-            });
-        }
+            },
+            error: function (xhr, status, error) {
+                debugger;
+                Notify('danger', error);
+            }
+        });
     },
     populate: function (requestId, isView) {
         this.emergencyRequestId = requestId;

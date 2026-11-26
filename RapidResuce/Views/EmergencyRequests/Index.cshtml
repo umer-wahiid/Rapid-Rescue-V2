@@ -95,6 +95,11 @@
 
 
                             <div class="mt-4 pt-2">
+                                @if (Session.UserId == 0)
+                                {
+                                    <p class="small text-muted mb-3">Continue with Google to submit this request so you can track it later.</p>
+                                    <div id="googleSignInBtn" class="mb-3"></div>
+                                }
                                 <input data-mdb-ripple-init class="btn btn-primary btn-lg" style="background-color:#2a2f5b;" type="button" onclick="emergencyRequest.save()" value="Submit" />
                             </div>
 
@@ -108,5 +113,15 @@
 @section scripts {
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    @if (Session.UserId == 0)
+    {
+        <script>
+            $(function () {
+                googleAuth.renderButton('googleSignInBtn', function () {
+                    emergencyRequest.save();
+                });
+            });
+        </script>
     }
 }

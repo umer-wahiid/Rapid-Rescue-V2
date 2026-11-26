@@ -50,34 +50,56 @@ namespace RapidResuce.Controllers
 
         public IActionResult Index()
         {
-            if (Session.UserId == 0)
-                return RedirectToAction("Index", "Login");
-
-            bool exists = _context.EmergencyRequests.Any(er => er.UserId == Session.UserId && er.Status != RequestStatus.Canceled && er.Status != RequestStatus.Completed);
-
-            if (exists)
+            if (Session.UserId != 0)
             {
-                return RedirectToAction("RequestTracking");
-            }
-            else
-            {
-                ViewData["Symptoms"] = new SelectList(_context.FirstAids, "Id", "symptoms");
+                bool exists = _context.EmergencyRequests.Any(er => er.UserId == Session.UserId && er.Status != RequestStatus.Canceled && er.Status != RequestStatus.Completed);
 
-                return View();
+                if (exists)
+                    return RedirectToAction("RequestTracking");
             }
+
+            ViewData["Symptoms"] = new SelectList(_context.FirstAids, "Id", "symptoms");
+            return View();
         }
 
-        public IActionResult RequestTracking()
+        public IActionResult History()
         {
             if (Session.UserId == 0)
                 return RedirectToAction("Index", "Login");
 
-            var request = _context.EmergencyRequests.Include(re => re.FirstAid).FirstOrDefault(re => re.Status != RequestStatus.Canceled && re.Status != RequestStatus.Completed && re.UserId == Session.UserId);
+            var requests = _context.EmergencyRequests
+                .Include(e => e.Ambulance)
+                .Where(e => e.UserId == Session.UserId)
+                .OrderByDescending(e => e.CreatedDate)
+                .ToList();
+
+            return View(requests);
+        }
+
+        public IActionResult RequestTracking(int? id)
+        {
+            if (Session.UserId == 0)
+                return RedirectToAction("Index", "Login");
+
+            EmergencyRequest request;
+            if (id.HasValue && id.Value != 0)
+            {
+                request = _context.EmergencyRequests.Include(re => re.FirstAid)
+                    .FirstOrDefault(re => re.Id == id.Value && re.UserId == Session.UserId);
+            }
+            else
+            {
+                request = _context.EmergencyRequests.Include(re => re.FirstAid)
+                    .FirstOrDefault(re => re.Status != RequestStatus.Canceled && re.Status != RequestStatus.Completed && re.UserId == Session.UserId);
+            }
 
             if (request is null)
-                return RedirectToAction("Index", "EmergencyRequests");
+            {
+                bool hasHistory = _context.EmergencyRequests.Any(e => e.UserId == Session.UserId);
+                return hasHistory ? RedirectToAction("History") : RedirectToAction("Index", "EmergencyRequests");
+            }
 
-            if (request?.AmbulanceId is not null)
+            if (request.AmbulanceId is not null)
                 request.Ambulance = _context.Ambulances.Include(amb => amb.Driver).FirstOrDefault(amb => amb.Id == request.AmbulanceId);
 
             return View(request);
@@ -201,11 +223,14 @@ namespace RapidResuce.Controllers
         {
             try
             {
+                if (Session.UserId == 0)
+                    return Json(new { Success = false, Message = "Please continue with Google to submit and track your request" });
+
                 bool exists = _context.EmergencyRequests.Any(er => er.UserId == Session.UserId && er.Status != RequestStatus.Canceled && er.Status != RequestStatus.Completed);
 
                 if (exists)
                 {
-                    return Json(new { Success = true, Message = $"Your request is already in progress" });
+                    return Json(new { Success = true, Message = $"Your request is already in progress", Track = true });
                 }
                 emergencyRequest.UserId = Session.UserId;
                 ModelState.Remove("User");
@@ -221,7 +246,7 @@ namespace RapidResuce.Controllers
                     int adminId = _context.Users.FirstOrDefault(us => us.Role == UserRole.Admin).Id;
                     await _hubContext.Clients.All.SendAsync("ReceiveNotification", adminId, UserRole.Admin.ToString(), "New request received !");
                     _notificationService.SaveNotificationToDatabase(adminId, UserRole.Admin, "New request received");
-                    return Json(new { Success = true, Message = $"Service Requested Succesfully" });
+                    return Json(new { Success = true, Message = $"Service Requested Succesfully", Track = Session.UserId != 0 });
                 }
                 var errors = ModelState.Values.SelectMany(v => v.Errors)
                                     .Select(e => e.ErrorMessage)
