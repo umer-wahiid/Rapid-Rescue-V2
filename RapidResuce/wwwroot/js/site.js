@@ -807,7 +807,12 @@ var firstAid = {
             success: function (response) {
                 if (response.success) {
                     var dataSource = response.data;
-                    $("#firstAidGrid").dxDataGrid({
+                    var $grid = $("#firstAidGrid");
+                    if ($grid.data("dxDataGrid")) {
+                        $grid.dxDataGrid("instance").option("dataSource", dataSource);
+                        return;
+                    }
+                    $grid.dxDataGrid({
                         dataSource: dataSource,
                         columns: [
                             {
@@ -932,8 +937,12 @@ var firstAid = {
 
     save: function () {
         debugger;
+        $('#frmFirstAid input, #frmFirstAid textarea').prop('disabled', false);
         var form = $('#frmFirstAid');
         var formData = new FormData(form[0]);
+        if (this.firstAidId) {
+            formData.append('Id', this.firstAidId);
+        }
         var url = this.firstAidId ? `/FirstAids/Edit/${this.firstAidId}` : '/FirstAids/Add';
         if (form.valid()) {
             $.ajax({
@@ -980,8 +989,9 @@ var firstAid = {
                         $("#btnSave").hide();
                     } else {
                         $('#frmFirstAid input').prop('disabled', false);
-                        $('#frmFirstAid textarea').prop('disabled', true);
+                        $('#frmFirstAid textarea').prop('disabled', false);
                         $('#firstAidModal .modal-title').text('Edit FirstAid');
+                        $("#btnSave").show();
                     }
                     $('#firstAidModal').modal('show');
 
@@ -1023,11 +1033,12 @@ var firstAid = {
 
     clearForm: function () {
         $('#frmFirstAid')[0].reset();
-        $('#frmFirstAid select').prop('disabled', false);
+        $('#frmFirstAid input, #frmFirstAid textarea').prop('disabled', false);
 
-        $('#frmfirstAid').find('.text-danger').text('');
+        $('#frmFirstAid').find('.text-danger').text('');
         this.firstAidId = null;
         $("#btnSave").show();
+        $('#firstAidModal .modal-title').text('Add First-Aid');
     },
 
     setDeleteFirstAidId: function (firstAidId) {
@@ -1191,6 +1202,92 @@ var emergencyRequest = {
         });
     },
     emergencyRequestId: null,
+    _authGoogleReady: false,
+    onAuthSuccess: function (userId) {
+        window.rrUserId = userId;
+        $('#requestAuthModal').modal('hide');
+        emergencyRequest.postSave();
+    },
+    openAuthModal: function () {
+        $('#requestAuthLoginError, #requestAuthRegisterError').text('');
+        emergencyRequest.showAuthLogin();
+        googleAuth.pendingCallback = function () {
+            emergencyRequest.onAuthSuccess(window.rrUserId);
+        };
+        var $modal = $('#requestAuthModal');
+        if ($modal.parent()[0] !== document.body) {
+            $modal.appendTo('body');
+        }
+        $modal.one('shown.bs.modal', function () {
+            if (!emergencyRequest._authGoogleReady) {
+                googleAuth.renderButton('requestAuthGoogleBtn', function () {
+                    emergencyRequest.onAuthSuccess(window.rrUserId);
+                });
+                emergencyRequest._authGoogleReady = true;
+            }
+        });
+        $modal.modal('show');
+    },
+    showAuthLogin: function () {
+        $('#requestAuthRegisterPanel').hide();
+        $('#requestAuthLoginPanel').show();
+        $('#requestAuthSwitchLogin').hide();
+        $('#requestAuthSwitchRegister').show();
+        $('#requestAuthModal').removeClass('auth-wide');
+    },
+    showAuthRegister: function () {
+        $('#requestAuthLoginPanel').hide();
+        $('#requestAuthRegisterPanel').show();
+        $('#requestAuthSwitchRegister').hide();
+        $('#requestAuthSwitchLogin').show();
+        $('#requestAuthModal').addClass('auth-wide');
+    },
+    loginFromModal: function () {
+        var email = $('#requestAuthEmail').val();
+        var password = $('#requestAuthPassword').val();
+        $('#requestAuthLoginError').text('');
+        $.ajax({
+            url: '/Login/LoginJson',
+            type: 'POST',
+            data: { email: email, password: password },
+            success: function (data) {
+                if (data.success) {
+                    emergencyRequest.onAuthSuccess(data.userId);
+                } else {
+                    $('#requestAuthLoginError').text(data.message || 'Login failed');
+                }
+            },
+            error: function () {
+                $('#requestAuthLoginError').text('Login failed');
+            }
+        });
+    },
+    registerFromModal: function () {
+        $('#requestAuthRegisterError').text('');
+        $.ajax({
+            url: '/Login/RegisterJson',
+            type: 'POST',
+            data: {
+                FirstName: $('#requestRegFirstName').val(),
+                LastName: $('#requestRegLastName').val(),
+                Phone: $('#requestRegPhone').val(),
+                Email: $('#requestRegEmail').val(),
+                Address: $('#requestRegAddress').val(),
+                Password: $('#requestRegPassword').val(),
+                ConfirmPassword: $('#requestRegConfirmPassword').val()
+            },
+            success: function (data) {
+                if (data.success) {
+                    emergencyRequest.onAuthSuccess(data.userId);
+                } else {
+                    $('#requestAuthRegisterError').text(data.message || 'Sign up failed');
+                }
+            },
+            error: function () {
+                $('#requestAuthRegisterError').text('Sign up failed');
+            }
+        });
+    },
     save: function () {
         debugger;
         var form = $('#frmEmergencyRequest');
@@ -1198,9 +1295,7 @@ var emergencyRequest = {
             return;
         }
         if (!this.emergencyRequestId && !window.rrUserId) {
-            googleAuth.continueThen(function () {
-                emergencyRequest.postSave();
-            });
+            emergencyRequest.openAuthModal();
             return;
         }
         this.postSave();

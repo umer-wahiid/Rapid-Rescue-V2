@@ -95,11 +95,6 @@
 
 
                             <div class="mt-4 pt-2">
-                                @if (Session.UserId == 0)
-                                {
-                                    <p class="small text-muted mb-3">Continue with Google to submit this request so you can track it later.</p>
-                                    <div id="googleSignInBtn" class="mb-3"></div>
-                                }
                                 <input data-mdb-ripple-init class="btn btn-primary btn-lg" style="background-color:#2a2f5b;" type="button" onclick="emergencyRequest.save()" value="Submit" />
                             </div>
 
@@ -110,18 +105,252 @@
         </div>
     </div>
 </div>
+@if (Session.UserId == 0)
+{
+    <style>
+        #requestAuthModal {
+            z-index: 100050;
+        }
+
+        body.modal-open .modal-backdrop {
+            z-index: 100040;
+            background: #1b2038;
+        }
+
+        body.modal-open .scroll-to-top {
+            display: none !important;
+        }
+
+        #requestAuthModal .modal-dialog {
+            max-width: 420px;
+            margin: 1.5rem auto;
+        }
+
+        #requestAuthModal.auth-wide .modal-dialog {
+            max-width: 520px;
+        }
+
+        #requestAuthModal .modal-content {
+            border: 0;
+            border-radius: 16px;
+            box-shadow: 0 24px 60px rgba(20, 24, 50, 0.28);
+            overflow: hidden;
+        }
+
+        #requestAuthModal .modal-body {
+            padding: 28px 32px 28px;
+        }
+
+        #requestAuthModal .auth-close {
+            position: absolute;
+            top: 12px;
+            right: 14px;
+            width: 32px;
+            height: 32px;
+            border: 0;
+            border-radius: 50%;
+            background: #f3f4f8;
+            color: #2a2f5b;
+            font-size: 22px;
+            line-height: 1;
+            z-index: 2;
+        }
+
+        #requestAuthModal .auth-close:hover {
+            background: #e7e9f2;
+        }
+
+        #requestAuthModal .auth-logo {
+            display: block;
+            margin: 4px auto 10px;
+            width: 190px;
+        }
+
+        #requestAuthModal .auth-subtitle {
+            color: #6b7280;
+            font-size: 13px;
+            margin-bottom: 22px;
+            line-height: 1.45;
+        }
+
+        #requestAuthModal label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #2a2f5b;
+            margin-bottom: 6px;
+        }
+
+        #requestAuthModal .form-control {
+            height: 44px;
+            border-radius: 8px;
+            border: 1px solid #d9deea;
+            box-shadow: none;
+            font-size: 14px;
+        }
+
+        #requestAuthModal .form-control:focus {
+            border-color: #2a2f5b;
+            box-shadow: 0 0 0 3px rgba(42, 47, 91, 0.12);
+        }
+
+        #requestAuthModal .form-control:-webkit-autofill {
+            -webkit-box-shadow: 0 0 0 30px #fff inset;
+        }
+
+        #requestAuthModal .form-group {
+            margin-bottom: 14px;
+        }
+
+        #requestAuthModal .auth-btn {
+            width: 100%;
+            height: 44px;
+            border: 0;
+            border-radius: 8px;
+            background: #2a2f5b;
+            color: #fff;
+            font-weight: 600;
+            margin-top: 6px;
+        }
+
+        #requestAuthModal .auth-btn:hover {
+            background: #23284e;
+            color: #fff;
+        }
+
+        #requestAuthModal .auth-divider {
+            display: flex;
+            align-items: center;
+            margin: 18px 0 14px;
+            color: #9aa0b5;
+            font-size: 12px;
+        }
+
+        #requestAuthModal .auth-divider:before,
+        #requestAuthModal .auth-divider:after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #e5e8f0;
+        }
+
+        #requestAuthModal .auth-divider span {
+            padding: 0 10px;
+        }
+
+        #requestAuthModal .auth-google {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+
+        #requestAuthModal .auth-google > div,
+        #requestAuthGoogleBtn,
+        #requestAuthGoogleBtn > div,
+        #requestAuthGoogleBtn iframe {
+            width: 100% !important;
+            max-width: 100%;
+        }
+
+        #requestAuthModal .auth-switch {
+            text-align: center;
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        #requestAuthModal .auth-switch a {
+            color: #2a2f5b;
+            font-weight: 600;
+        }
+    </style>
+    <div class="modal fade" id="requestAuthModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <button type="button" class="auth-close" data-dismiss="modal" aria-label="Close">&times;</button>
+                <div class="modal-body">
+                    <img src="~/user/img/logos/darklogo.png" class="auth-logo" alt="RapidRescue" />
+                    <p class="text-center auth-subtitle">Login or sign up to submit and track your emergency request.</p>
+
+                    <div id="requestAuthLoginPanel">
+                        <form id="frmRequestAuthLogin" onsubmit="emergencyRequest.loginFromModal(); return false;">
+                            <div class="form-group">
+                                <label for="requestAuthEmail">Email</label>
+                                <input type="email" id="requestAuthEmail" class="form-control" placeholder="Enter Email Address..." autocomplete="username" />
+                            </div>
+                            <div class="form-group">
+                                <label for="requestAuthPassword">Password</label>
+                                <input type="password" id="requestAuthPassword" class="form-control" placeholder="Enter Password..." autocomplete="current-password" />
+                            </div>
+                            <div class="text-danger small mb-2" id="requestAuthLoginError"></div>
+                            <button type="submit" class="auth-btn">Sign in</button>
+                        </form>
+                    </div>
+
+                    <div id="requestAuthRegisterPanel" style="display:none;">
+                        <form id="frmRequestAuthRegister" onsubmit="emergencyRequest.registerFromModal(); return false;">
+                            <div class="row">
+                                <div class="col-6">
+                                    <div class="form-group">
+                                        <label for="requestRegFirstName">First Name</label>
+                                        <input type="text" id="requestRegFirstName" name="FirstName" class="form-control" />
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="form-group">
+                                        <label for="requestRegLastName">Last Name</label>
+                                        <input type="text" id="requestRegLastName" name="LastName" class="form-control" />
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="form-group">
+                                        <label for="requestRegPhone">Phone</label>
+                                        <input type="text" id="requestRegPhone" name="Phone" class="form-control" placeholder="03XXXXXXXXX" />
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="form-group">
+                                        <label for="requestRegEmail">Email</label>
+                                        <input type="email" id="requestRegEmail" name="Email" class="form-control" />
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <label for="requestRegAddress">Address</label>
+                                        <input type="text" id="requestRegAddress" name="Address" class="form-control" />
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="form-group">
+                                        <label for="requestRegPassword">Password</label>
+                                        <input type="password" id="requestRegPassword" name="Password" class="form-control" />
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="form-group">
+                                        <label for="requestRegConfirmPassword">Confirm Password</label>
+                                        <input type="password" id="requestRegConfirmPassword" name="ConfirmPassword" class="form-control" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-danger small mb-2" id="requestAuthRegisterError"></div>
+                            <button type="submit" class="auth-btn">Sign Up</button>
+                        </form>
+                    </div>
+
+                    <div class="auth-divider"><span>OR</span></div>
+                    <div class="auth-google">
+                        <div id="requestAuthGoogleBtn"></div>
+                    </div>
+                    <div class="auth-switch">
+                        <span id="requestAuthSwitchLogin" style="display:none;">Already have an account? <a href="javascript:void(0)" onclick="emergencyRequest.showAuthLogin()">Login</a></span>
+                        <span id="requestAuthSwitchRegister">Don't have an account? <a href="javascript:void(0)" onclick="emergencyRequest.showAuthRegister()">Sign Up</a></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
 @section scripts {
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
-    @if (Session.UserId == 0)
-    {
-        <script>
-            $(function () {
-                googleAuth.renderButton('googleSignInBtn', function () {
-                    emergencyRequest.save();
-                });
-            });
-        </script>
     }
 }

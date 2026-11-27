@@ -30,7 +30,7 @@ namespace RapidResuce.Controllers
         {
             try
             {
-                var firstAid = await _context.FirstAids.ToListAsync();
+                var firstAid = await _context.FirstAids.Where(x => !x.IsDeleted).ToListAsync();
 
                 return Json(new { Success = true, Data = firstAid });
             }
@@ -80,10 +80,12 @@ namespace RapidResuce.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Edit(FirstAid firstAid, IFormFile image)
+        public async Task<IActionResult> Edit(int id, FirstAid firstAid)
         {
             try
             {
+                if (firstAid.Id == 0)
+                    firstAid.Id = id;
 
                 if (firstAid.Id == 0)
                     return Json(new { Success = false, Message = $"FirstAid not found" });

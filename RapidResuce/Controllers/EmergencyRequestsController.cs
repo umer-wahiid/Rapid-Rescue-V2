@@ -224,7 +224,7 @@ namespace RapidResuce.Controllers
             try
             {
                 if (Session.UserId == 0)
-                    return Json(new { Success = false, Message = "Please continue with Google to submit and track your request" });
+                    return Json(new { Success = false, Message = "Please login to submit and track your request" });
 
                 bool exists = _context.EmergencyRequests.Any(er => er.UserId == Session.UserId && er.Status != RequestStatus.Canceled && er.Status != RequestStatus.Completed);
 

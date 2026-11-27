@@ -74,6 +74,69 @@ namespace RapidResuce.Controllers
         }
 
         [HttpPost]
+        public IActionResult LoginJson(string email, string password)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+                    return Json(new { Success = false, Message = "Email and password are required" });
+
+                var userByPassword = _context.Users.FirstOrDefault(x => x.Email.Equals(email) && x.Password.Equals(password));
+                if (userByPassword is null)
+                    return Json(new { Success = false, Message = "Incorrect Password or Username" });
+
+                Session.UserId = userByPassword.Id;
+                Session.Name = $"{userByPassword.FirstName} {userByPassword.LastName}";
+                Session.Role = userByPassword.Role;
+                Session.Email = userByPassword.Email;
+                Session.Image = userByPassword.Image;
+
+                return Json(new { Success = true, UserId = userByPassword.Id, Role = userByPassword.Role.ToString() });
+            }
+            catch (Exception)
+            {
+                return Json(new { Success = false, Message = "Login failed" });
+            }
+        }
+
+        [HttpPost]
+        public IActionResult RegisterJson(User user)
+        {
+            try
+            {
+                user.Role = UserRole.Patient;
+                user.Image = "user/img/logos/amblogo.png";
+                ModelState.Remove("Image");
+                ModelState.Remove("Role");
+
+                if (!ModelState.IsValid)
+                {
+                    var errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList();
+                    return Json(new { Success = false, Message = string.Join(", ", errors) });
+                }
+
+                if (_context.Users.Any(u => u.Email.ToLower() == user.Email.ToLower()))
+                    return Json(new { Success = false, Message = "This Email Address Already Exists" });
+
+                user.CreatedDate = DateTime.Now;
+                _context.Users.Add(user);
+                _context.SaveChanges();
+
+                Session.UserId = user.Id;
+                Session.Name = $"{user.FirstName} {user.LastName}";
+                Session.Role = user.Role;
+                Session.Email = user.Email;
+                Session.Image = user.Image;
+
+                return Json(new { Success = true, UserId = user.Id, Role = user.Role.ToString() });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { Success = false, Message = ex.Message });
+            }
+        }
+
+        [HttpPost]
         public async Task<IActionResult> GoogleSignIn(string idToken)
         {
             try
