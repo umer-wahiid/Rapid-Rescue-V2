@@ -1,82 +1,84 @@
 let map;
 let markers = {};
 
-let mapUser, directionsService, directionsRenderer;
+let mapUser;
 let markersUser = {};
 
+function osmTileLayer() {
+    return L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap'
+    });
+}
+
+function markerIcon(url, size) {
+    return L.icon({
+        iconUrl: url,
+        iconSize: [size, size],
+        iconAnchor: [size / 2, size]
+    });
+}
+
+function createAdminMap(center, zoom) {
+    var el = document.getElementById('map');
+    if (!el || !window.L || map) {
+        return;
+    }
+    map = L.map(el).setView([center.lat, center.lng], zoom);
+    osmTileLayer().addTo(map);
+}
+
 function initMap() {
+    var fallback = { lat: 24.8607, lng: 67.0011 };
+    if (!document.getElementById('map')) {
+        return;
+    }
     if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(position => {
             const userLat = position.coords.latitude;
             const userLng = position.coords.longitude;
-
-            // Initialize the map centered on the user's current location
-            map = new google.maps.Map(document.getElementById('map'), {
-                center: { lat: userLat, lng: userLng },
-                zoom: 11 // Adjust zoom level to your preference
-            });
-
-            // Optionally, add a custom marker for the user's initial location
+            createAdminMap({ lat: userLat, lng: userLng }, 11);
             const userId = "55";
-            markers[userId] = new google.maps.Marker({
-                position: { lat: userLat, lng: userLng },
-                map: map,
+            markers[userId] = L.marker([userLat, userLng], {
                 title: "Your Location",
-                icon: {
-                    //url: 'https://maps.google.com/mapfiles/kml/shapes/target.png', // Use custom URL or point symbol
-                    url: 'https://maps.google.com/mapfiles/kml/shapes/man.png', // Use custom URL or point symbol
-                    scaledSize: new google.maps.Size(40, 40) // Adjust size to your preference
-                }
-            });
+                icon: markerIcon('https://maps.google.com/mapfiles/kml/shapes/man.png', 40)
+            }).addTo(map);
         }, () => {
-            // If location access is denied or unavailable, fallback to default center
-            map = new google.maps.Map(document.getElementById('map'), {
-                center: { lat: 0, lng: 0 }, // Fallback center (you can change this)
-                zoom: 2
-            });
-            alert("Unable to retrieve your location.");
+            createAdminMap(fallback, 11);
         });
     } else {
-        // If the browser doesn't support Geolocation, set a default center
-        map = new google.maps.Map(document.getElementById('map'), {
-            center: { lat: 0, lng: 0 }, // Fallback center (you can change this)
-            zoom: 2
-        });
-        alert("Geolocation is not supported by this browser.");
+        createAdminMap(fallback, 11);
     }
 }
 
-// Function to update the map with new user location
 function updateMap(userId, vehicalNumber, latitude, longitude) {
+    if (!map) {
+        createAdminMap({ lat: latitude, lng: longitude }, 11);
+    }
+    if (!map) {
+        return;
+    }
     if (markers[userId]) {
-        // Update marker position
-        markers[userId].setPosition({ lat: latitude, lng: longitude });
+        markers[userId].setLatLng([latitude, longitude]);
     } else {
-        // Create a new marker for other users
-        markers[userId] = new google.maps.Marker({
-            position: { lat: latitude, lng: longitude },
-            map: map,
+        markers[userId] = L.marker([latitude, longitude], {
             title: vehicalNumber.toString(),
-            icon: {
-                url: 'https://img.icons8.com/ios-filled/50/000000/ambulance.png', // Different icon for other users (optional)
-                scaledSize: new google.maps.Size(30, 30) // Adjust size for other users
-            }
-        });
+            icon: markerIcon('https://img.icons8.com/ios-filled/50/000000/ambulance.png', 30)
+        }).addTo(map);
     }
 }
 
 function createUserMap(center) {
     var el = document.getElementById('mapUser');
-    if (!el || !window.google || !google.maps) {
+    if (!el || !window.L) {
         return;
     }
-    mapUser = new google.maps.Map(el, {
-        center: center,
-        zoom: 13
-    });
-    directionsService = new google.maps.DirectionsService();
-    directionsRenderer = new google.maps.DirectionsRenderer();
-    directionsRenderer.setMap(mapUser);
+    if (mapUser) {
+        mapUser.setView([center.lat, center.lng], 13);
+        return;
+    }
+    mapUser = L.map(el).setView([center.lat, center.lng], 13);
+    osmTileLayer().addTo(mapUser);
 }
 
 function initUserMap() {
@@ -89,15 +91,10 @@ function initUserMap() {
             const userLat = position.coords.latitude;
             const userLng = position.coords.longitude;
             createUserMap({ lat: userLat, lng: userLng });
-            markersUser["user"] = new google.maps.Marker({
-                position: { lat: userLat, lng: userLng },
-                map: mapUser,
+            markersUser["user"] = L.marker([userLat, userLng], {
                 title: "Your Location",
-                icon: {
-                    url: 'https://maps.google.com/mapfiles/kml/shapes/man.png',
-                    scaledSize: new google.maps.Size(40, 40)
-                }
-            });
+                icon: markerIcon('https://maps.google.com/mapfiles/kml/shapes/man.png', 40)
+            }).addTo(mapUser);
         }, () => {
             createUserMap(fallback);
         });
@@ -137,43 +134,20 @@ function updateMapUser(userId, vehicalNumber, latitude, longitude) {
     }
 
     if (markersUser[userId]) {
-        markersUser[userId].setPosition({ lat: latitude, lng: longitude });
+        markersUser[userId].setLatLng([latitude, longitude]);
     } else {
-        markersUser[userId] = new google.maps.Marker({
-            position: { lat: latitude, lng: longitude },
-            map: mapUser,
+        markersUser[userId] = L.marker([latitude, longitude], {
             title: (vehicalNumber || "Ambulance").toString(),
-            icon: {
-                url: 'https://img.icons8.com/ios-filled/50/000000/ambulance.png',
-                scaledSize: new google.maps.Size(30, 30)
-            }
-        });
+            icon: markerIcon('https://img.icons8.com/ios-filled/50/000000/ambulance.png', 30)
+        }).addTo(mapUser);
     }
 
     const destination = { lat: latitude, lng: longitude };
-    mapUser.setCenter(destination);
+    mapUser.setView([destination.lat, destination.lng]);
 
     function applyEta(origin) {
         var estimated = estimateEta(origin, destination);
         setEtaText(estimated.distanceText, estimated.timeText);
-
-        if (window.google && google.maps && google.maps.DistanceMatrixService) {
-            const service = new google.maps.DistanceMatrixService();
-            service.getDistanceMatrix(
-                {
-                    origins: [origin],
-                    destinations: [destination],
-                    travelMode: 'DRIVING',
-                },
-                function (response, status) {
-                    if (status === 'OK' && response.rows[0].elements[0].status === 'OK') {
-                        const result = response.rows[0].elements[0];
-                        setEtaText(result.distance.text, result.duration.text);
-                        displayRoute(origin, destination);
-                    }
-                }
-            );
-        }
     }
 
     if (navigator.geolocation) {
@@ -183,42 +157,23 @@ function updateMapUser(userId, vehicalNumber, latitude, longitude) {
                 lng: position.coords.longitude
             });
         }, function () {
-            applyEta(mapUser.getCenter() ? { lat: mapUser.getCenter().lat(), lng: mapUser.getCenter().lng() } : destination);
+            var center = mapUser.getCenter();
+            applyEta(center ? { lat: center.lat, lng: center.lng } : destination);
         });
     } else {
         applyEta(destination);
     }
 }
 
-function displayRoute(origin, destination) {
-    if (!directionsService || !directionsRenderer) {
-        return;
-    }
-    directionsService.route(
-        {
-            origin: origin,
-            destination: destination,
-            travelMode: google.maps.TravelMode.DRIVING,
-        },
-        function (response, status) {
-            if (status === 'OK') {
-                directionsRenderer.setDirections(response);
-            }
-        }
-    );
-}
-
 function refreshTrackingMap() {
-    if (mapUser && window.google && google.maps) {
-        google.maps.event.trigger(mapUser, 'resize');
-        var center = mapUser.getCenter();
-        if (center) {
-            mapUser.setCenter(center);
-        }
-        var mapEl = document.getElementById('mapUser');
-        if (mapEl) {
-            mapEl.style.height = mapEl.offsetWidth > 0 ? (window.innerWidth < 768 ? '280px' : '500px') : mapEl.style.height;
-        }
+    var mapEl = document.getElementById('mapUser');
+    if (mapEl) {
+        mapEl.style.height = window.innerWidth < 768 ? '280px' : '500px';
+    }
+    if (mapUser) {
+        setTimeout(function () {
+            mapUser.invalidateSize();
+        }, 50);
     }
 }
 
@@ -263,3 +218,14 @@ connection.on("ReceiveLocation", (userId, vehicalNumber, latitude, longitude) =>
         updateMap(userId, vehicalNumber, latitude, longitude);
     }
 });
+
+function bootMaps() {
+    initUserMap();
+    initMap();
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootMaps);
+} else {
+    bootMaps();
+}

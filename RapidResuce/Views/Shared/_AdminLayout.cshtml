@@ -32,37 +32,93 @@
     <link rel="stylesheet" href="~/admin/css/kaiadmin.min.css" />
 
     <link rel="stylesheet" href="https://cdn3.devexpress.com/jslib/22.2.6/css/dx.light.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        .sidebar-overlay {
+            display: none;
+        }
+
+        @@media screen and (max-width: 991.5px) {
+            .sidebar {
+                position: fixed !important;
+                top: 0;
+                bottom: 0;
+                left: 0 !important;
+                right: auto !important;
+                width: 265px !important;
+                max-width: 85vw;
+                z-index: 2000;
+                transform: translate3d(-280px, 0, 0) !important;
+            }
+
+            html.nav_open .sidebar {
+                transform: translate3d(0, 0, 0) !important;
+            }
+
+            .sidebar .sidebar-logo {
+                display: block !important;
+            }
+
+            html.nav_open .main-panel,
+            html.nav_open.topbar_open .main-panel {
+                transform: none !important;
+            }
+
+            .sidebar-overlay {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background: rgba(0, 0, 0, 0.45);
+                z-index: 1999;
+            }
+
+            html.nav_open .sidebar-overlay {
+                display: block;
+            }
+
+            .main-panel {
+                width: 100% !important;
+                float: none !important;
+            }
+
+            .main-header {
+                width: 100% !important;
+                top: 0 !important;
+                left: 0 !important;
+            }
+
+            .main-panel > .container {
+                margin-top: 70px !important;
+                padding-left: 15px !important;
+                padding-right: 15px !important;
+            }
+
+            .page-inner {
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+
+            .sidebar .nav > .nav-item a p {
+                overflow: visible;
+                white-space: nowrap;
+            }
+        }
+
+        @@media screen and (min-width: 992px) {
+            .sidebar-overlay {
+                display: none !important;
+            }
+        }
+    </style>
 </head>
 <body>
     <div id="loader">
         <div class="spinner"></div>
     </div>
     <div class="wrapper">
-        <div class="main-panel">
-
-            <div class="main-header">
-                <div class="main-header-logo">
-                    <!-- Logo Header -->
-                    <div class="logo-header" data-background-color="dark">
-                        <a href="" class="logo">
-                            <img src="~/user/img/logos/amblogo.png" alt="LOGO" />
-                        </a>
-                        <div class="nav-toggle">
-                            <button class="btn btn-toggle toggle-sidebar">
-                                <i class="gg-menu-right"></i>
-                            </button>
-                            <button class="btn btn-toggle sidenav-toggler">
-                                <i class="gg-menu-left"></i>
-                            </button>
-                        </div>
-                        <button class="topbar-toggler more">
-                            <i class="gg-more-vertical-alt"></i>
-                        </button>
-                    </div>
-                    <!-- End Logo Header -->
-                </div>
-                <!-- Sidebar -->
-                <div class="sidebar" data-background-color="dark">
+        <div class="sidebar-overlay"></div>
+        <!-- Sidebar -->
+        <div class="sidebar" data-background-color="dark">
                     <div class="sidebar-logo">
                         <!-- Logo Header -->
                         <div class="logo-header" data-background-color="dark">
@@ -159,7 +215,29 @@
                         </div>
                     </div>
                 </div>
-                <!-- End Sidebar -->
+        <!-- End Sidebar -->
+        <div class="main-panel">
+            <div class="main-header">
+                <div class="main-header-logo">
+                    <!-- Logo Header -->
+                    <div class="logo-header" data-background-color="dark">
+                        <a href="" class="logo">
+                            <img src="~/user/img/logos/amblogo.png" alt="LOGO" />
+                        </a>
+                        <div class="nav-toggle">
+                            <button class="btn btn-toggle toggle-sidebar">
+                                <i class="gg-menu-right"></i>
+                            </button>
+                            <button class="btn btn-toggle sidenav-toggler">
+                                <i class="gg-menu-left"></i>
+                            </button>
+                        </div>
+                        <button class="topbar-toggler more">
+                            <i class="gg-more-vertical-alt"></i>
+                        </button>
+                    </div>
+                    <!-- End Logo Header -->
+                </div>
                 <!-- Navbar Header -->
                 <nav class="navbar shadow navbar-header navbar-header-transparent navbar-expand-lg border-bottom">
                     <div class="container-fluid">
@@ -267,11 +345,10 @@
                 </nav>
             </div>
         </footer>
-
-
+        </div>
     </div>
 
-    <script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAVl3rDv239K8Xjpr5Sr9Jf7NuK1W07pA8=&callback=initMap"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.0/signalr.min.js"></script>
     <script src="~/js/signalR.js" asp-append-version="true"></script>
@@ -410,6 +487,18 @@
             } else {
                 $('#ambulance-tab').removeClass('active');
             }
+
+            $(document).on('click', '.sidebar-overlay', function () {
+                $('html').removeClass('nav_open');
+                $('.sidenav-toggler').removeClass('toggled');
+            });
+
+            $('.sidebar .nav-item a').on('click', function () {
+                if (window.innerWidth <= 991) {
+                    $('html').removeClass('nav_open');
+                    $('.sidenav-toggler').removeClass('toggled');
+                }
+            });
         });
 
     </script>

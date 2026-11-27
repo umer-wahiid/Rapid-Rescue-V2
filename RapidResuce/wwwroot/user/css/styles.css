@@ -2661,19 +2661,14 @@ footer .email-box{
     top: 13px;
     }
 
-html, body {
-    max-width: 100%;
-    overflow-x: hidden;
-}
-
 img, video, iframe, svg {
     max-width: 100%;
 }
 
-.main-wrapper,
-.container,
-.lg-container {
-    max-width: 100%;
+@media screen and (max-width: 991px) {
+    html, body {
+        overflow-x: hidden;
+    }
 }
 
 .footer-logo img {
