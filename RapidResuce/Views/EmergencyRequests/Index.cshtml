@@ -122,12 +122,12 @@
         }
 
         #requestAuthModal .modal-dialog {
-            max-width: 420px;
+            max-width: min(420px, calc(100% - 24px));
             margin: 1.5rem auto;
         }
 
         #requestAuthModal.auth-wide .modal-dialog {
-            max-width: 520px;
+            max-width: min(520px, calc(100% - 24px));
         }
 
         #requestAuthModal .modal-content {

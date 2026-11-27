@@ -6,7 +6,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Login - RapidResuce</title>
     <!-- Fonts and icons -->
     <script src="https://kit.fontawesome.com/1b91fe7d3f.js" crossorigin="anonymous"></script>
@@ -40,6 +40,7 @@
             display: flex;
             justify-content: center;
             align-items: center;
+            padding: 16px;
             background-color: #2a2f5b;
             background-image:
                 radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.08) 0, rgba(255, 255, 255, 0) 42%),
@@ -51,6 +52,30 @@
             border: 0;
             border-radius: 12px;
             box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+            width: 100%;
+            max-width: 400px;
+            margin: 0;
+        }
+
+        .login-page .login-card img {
+            max-width: 170px;
+            height: auto;
+        }
+
+        .login-page #googleSignInBtn,
+        .login-page #googleSignInBtn > div,
+        .login-page #googleSignInBtn iframe {
+            max-width: 100%;
+        }
+
+        @@media (max-width: 575px) {
+            .login-page .login-card {
+                max-width: 100%;
+            }
+
+            .login-page .card-body {
+                padding: 1.25rem;
+            }
         }
     </style>
 
@@ -58,7 +83,7 @@
 <body>
 
     <div class="login-page">
-        <div class="card login-card col-sm-12 col-md-4 col-lg-3">
+        <div class="card login-card">
 
             <div class="card-body">
                 <!-- Logo -->
@@ -138,7 +163,7 @@
                 theme: 'outline',
                 size: 'large',
                 text: 'continue_with',
-                width: 320
+                width: Math.min(320, Math.max(220, window.innerWidth - 80))
             });
         }
         initGoogleSignIn();

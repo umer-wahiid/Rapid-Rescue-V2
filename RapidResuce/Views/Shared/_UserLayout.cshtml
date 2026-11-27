@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>@ViewData["Title"] - RapidResuce</title>
     <link rel="shortcut icon" href="~/user/img/logos/amblogo.png" />
     <link rel="apple-touch-icon" href="~/user/img/logos/amblogo.png" />
@@ -112,7 +112,7 @@
                                     <li class="sm-display-none small"><i class="far fa-clock"></i>Available 24/7</li>
                                     @if (Session.UserId == 0)
                                     {
-                                        <li class="sm-display-none small "><a asp-action="Index" asp-controller="Login" class="text-white"><i class="far fa-lock"></i>Login</a></li>
+                                        <li class="top-bar-login small"><a asp-action="Index" asp-controller="Login" class="text-white"><i class="far fa-lock"></i>Login</a></li>
                                     }
                                     else
                                     {
@@ -198,6 +198,13 @@
                                         {
                                             <li><a asp-action="Index" asp-controller="Feeback">Feedback</a></li>
                                             <li><a asp-action="History" asp-controller="EmergencyRequests">Tracker</a></li>
+                                            <li class="nav-mobile-only"><a asp-action="Profile" asp-controller="UserAuth">Profile</a></li>
+                                            <li class="nav-mobile-only"><a asp-action="Index" asp-controller="MedicalProfile">Medical Profile</a></li>
+                                            <li class="nav-mobile-only"><a asp-action="Logout" asp-controller="Login">Logout</a></li>
+                                        }
+                                        else
+                                        {
+                                            <li class="nav-mobile-only"><a asp-action="Index" asp-controller="Login">Login</a></li>
                                         }
                                     </ul>
 
@@ -277,11 +284,10 @@
 
                         <div class="col-lg-4 col-md-6 sm-margin-25px-bottom mobile-margin-20px-bottom">
                             <div class="sm-padding-50px-right xs-no-padding-right">
-                                <span style="margin-bottom: 0px; margin-top: -85px;"
-                                      class="footer-logo display-inline-block">
-                                    <img src="~/user/img/logos/amblogo.png" style="height: 250px;" alt="logo">
+                                <span class="footer-logo display-inline-block">
+                                    <img src="~/user/img/logos/amblogo.png" alt="logo">
                                 </span>
-                                <p class="no-margin-bottom pt-0" style="padding: 0px;margin: 0px;margin-top: -80px;">
+                                <p class="no-margin-bottom pt-0">
                                     We're here to assist you 24/7 with any inquiries or support.
                                 </p>
                             </div>

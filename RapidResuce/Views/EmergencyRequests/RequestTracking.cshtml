@@ -9,6 +9,23 @@
         background-color: #2a2f5b;
         color: white;
     }
+
+    .nav-pills {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    @@media (max-width: 767px) {
+        .tab-pane .card-body {
+            padding: 12px;
+        }
+
+        .tab-pane .row .col-sm-3,
+        .tab-pane .row .col-sm-9 {
+            flex: 0 0 100%;
+            max-width: 100%;
+        }
+    }
 </style>
 <!-- start page title section -->
 <section class="page-title-section bg-img cover-background" data-overlay-dark="75" data-background="/user/img/banner/page-title.jpg">
@@ -148,7 +165,6 @@
                                         </div>
                                         <div class="col-sm-9">
                                             <p class="text-muted mb-0">@Model.Ambulance.Driver.Phone</p>
-                                            <p class="text-muted mb-0 d-none" id="driverIdForTracking">@Model.Ambulance.DriverId</p>
                                         </div>
                                     </div>
                                 </div>
@@ -181,6 +197,10 @@
                         </div>
                     </div>
                     <div class="card-body">
+                        @if (Model.Ambulance != null && Model.Ambulance.DriverId != null)
+                        {
+                            <p class="d-none" id="driverIdForTracking">@Model.Ambulance.DriverId</p>
+                        }
                         <dl class="row">
                             <div class="card col-12">
                                 <div class="card-body">
@@ -189,7 +209,7 @@
                                             <p class="mb-0">ETA</p>
                                         </div>
                                         <div class="col-sm-9">
-                                            <p class="text-muted mb-0" id="estTime">Driver's GPS is off</p>
+                                            <p class="text-muted mb-0" id="estTime">Waiting for driver location...</p>
                                         </div>
                                     </div>
                                     <hr>
@@ -198,7 +218,7 @@
                                             <p class="mb-0">Distance</p>
                                         </div>
                                         <div class="col-sm-9">
-                                            <p class="text-muted mb-0" id="estDis">Driver's GPS is off'</p>
+                                            <p class="text-muted mb-0" id="estDis">Waiting for driver location...</p>
                                         </div>
                                     </div>
                                 </div>

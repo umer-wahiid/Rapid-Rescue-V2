@@ -2660,3 +2660,224 @@ footer .email-box{
     .card-registration .select-arrow {
     top: 13px;
     }
+
+html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+img, video, iframe, svg {
+    max-width: 100%;
+}
+
+.main-wrapper,
+.container,
+.lg-container {
+    max-width: 100%;
+}
+
+.footer-logo img {
+    height: 160px;
+    width: auto;
+    max-width: 220px;
+}
+
+@media screen and (max-width: 991px) {
+    .navbar-brand img,
+    .navbar-header-custom .navbar-brand img {
+        max-height: 58px !important;
+        width: auto;
+    }
+
+    .navbar-default .container {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .page-title-section h1 {
+        word-break: break-word;
+    }
+
+    .card-registration .card-body {
+        padding: 1.25rem !important;
+    }
+
+    .card-registration h3 {
+        font-size: 22px;
+    }
+}
+
+@media screen and (max-width: 767px) {
+    .top-bar-info {
+        float: none !important;
+        width: 100%;
+        text-align: center;
+    }
+
+    .top-bar-info ul {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        padding-left: 0;
+        margin: 0;
+    }
+
+    .top-bar-info li {
+        font-size: 11px;
+        letter-spacing: 0;
+        padding: 2px 6px;
+        max-width: 100%;
+        word-break: break-word;
+    }
+
+    .top-bar-info li.top-bar-login {
+        display: inline-block !important;
+    }
+
+    .top-bar-info li.top-bar-login a {
+        display: inline-block;
+        border: 1px solid rgba(255, 255, 255, 0.75);
+        border-radius: 4px;
+        padding: 1px 10px;
+        line-height: 20px;
+    }
+
+    .footer-logo {
+        margin-top: 0 !important;
+        display: block;
+        text-align: center;
+    }
+
+    .footer-logo img {
+        height: 110px !important;
+        width: auto;
+        max-width: 180px;
+    }
+
+    footer .no-margin-bottom.pt-0 {
+        margin-top: 0 !important;
+        padding: 0 10px !important;
+        text-align: center;
+    }
+
+    .padding-40px-left,
+    .padding-70px-left,
+    .padding-90px-right,
+    .padding-60px-right {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+    .history-wrap {
+        padding: 30px 0 50px;
+    }
+
+    .history-card {
+        padding: 16px;
+        border-radius: 10px;
+    }
+
+    .history-table thead th,
+    .history-table tbody td {
+        padding: 10px 8px;
+        font-size: 13px;
+    }
+
+    #mapUser {
+        height: 280px !important;
+        width: 100% !important;
+    }
+
+    .nav-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .nav-pills li a {
+        display: inline-block;
+    }
+
+    .butn,
+    .btn-lg {
+        max-width: 100%;
+        white-space: normal;
+    }
+
+    .banner-section h1 {
+        line-height: 1.25;
+    }
+}
+
+@media screen and (min-width: 992px) {
+    .navbar-nav > li.nav-mobile-only {
+        display: none !important;
+    }
+}
+
+@media screen and (max-width: 991px) {
+    .navbar-nav > li.nav-mobile-only {
+        display: list-item;
+    }
+}
+
+@media screen and (max-width: 575px) {
+    .top-bar-info li.sm-display-none {
+        display: none !important;
+    }
+
+    .top-bar-info li.top-bar-login {
+        display: inline-block !important;
+    }
+
+    .top-bar-info li.top-bar-login a {
+        display: inline-block;
+        border: 1px solid rgba(255, 255, 255, 0.75);
+        border-radius: 4px;
+        padding: 1px 10px;
+        line-height: 20px;
+    }
+
+    .container {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea,
+    .form-control {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .card-registration .col-4,
+    .card-registration .col-8 {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+
+    .card-registration #imagePreview {
+        height: auto !important;
+        max-height: 220px;
+        max-width: 100%;
+    }
+
+    #requestAuthModal .modal-body {
+        padding: 20px 16px 18px;
+    }
+
+    #requestAuthModal .auth-logo {
+        width: 150px;
+    }
+
+    #requestAuthModal .col-6 {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+
+    iframe {
+        width: 100%;
+        max-width: 100%;
+    }
+}
